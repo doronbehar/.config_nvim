@@ -101,6 +101,7 @@ vim.keymap.set('n', '<leader>dn', dap_python.test_method, {desc = "DAP_PYTHON: T
 vim.keymap.set('n', '<leader>df', dap_python.test_class, {desc = "DAP_PYTHON: Test Class"})
 vim.keymap.set('v', '<leader>ds', dap_python.debug_selection, {desc = "DAP_PYTHON: Debug Selection"})
 vim.api.nvim_create_autocmd('FileType', {
+	group = vim.api.nvim_create_augroup('dap_repl', { clear = true }),
 	pattern = 'dap-repl',
 	callback = function(t)
 		-- See :help dap-completion
@@ -140,6 +141,7 @@ end
 
 local hasblink,blink = pcall(require, "blink.cmp")
 vim.api.nvim_create_autocmd('LspAttach', {
+	group = vim.api.nvim_create_augroup('lsp_attach', { clear = true }),
 	callback = function(t)
 		-- Detach clients if they are too big. See:
 		-- https://github.com/neovim/nvim-lspconfig/issues/2626#issuecomment-1556057157
