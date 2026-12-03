@@ -100,6 +100,21 @@ dap_python = require('dap-python')
 vim.keymap.set('n', '<leader>dn', dap_python.test_method, {desc = "DAP_PYTHON: Test Method"})
 vim.keymap.set('n', '<leader>df', dap_python.test_class, {desc = "DAP_PYTHON: Test Class"})
 vim.keymap.set('v', '<leader>ds', dap_python.debug_selection, {desc = "DAP_PYTHON: Debug Selection"})
+vim.api.nvim_create_autocmd('FileType', {
+	pattern = 'dap-repl',
+	callback = function(t)
+		-- See :help dap-completion
+		require('dap.ext.autocompl').attach()
+		-- To immitate what happens in plugin/terminal-maps.vim
+		local opts = { buffer = t.buf, silent = true }
+		vim.keymap.set('i', '<C-\\><C-\\>', '<C-c>', opts)
+		vim.keymap.set('i', '<C-h>', '<C-c>:TmuxNavigateLeft<cr>', opts)
+		vim.keymap.set('i', '<C-j>', '<C-c>:TmuxNavigateDown<cr>', opts)
+		vim.keymap.set('i', '<C-k>', '<C-c>:TmuxNavigateUp<cr>', opts)
+		vim.keymap.set('i', '<C-l>', '<C-c>:TmuxNavigateRight<cr>', opts)
+		vim.keymap.set('i', '<C-d>', 'exit<cr>', opts)
+	end,
+})
 -- }}}
 
 -- {{{ Helper for treesitter, and treesitter completion
@@ -256,7 +271,7 @@ end
 
 -- {{{ fzf-lua bindings
 fzf = require('fzf-lua')
-fzf.setup({
+local fzf_opts = {
 	buffers = {
 		sort_lastused = false
 	},
@@ -265,7 +280,17 @@ fzf.setup({
 			["default"] = fzf.actions.file_edit,
 		} 
 	}
-})
+}
+-- MSYS2 only - $MSYSTEM is set by its own shells. See
+-- https://github.com/ibhagwan/fzf-lua/issues/2747
+if vim.fn.has('win32') == 1 and vim.env.MSYSTEM then
+	fzf_opts.previewers = {
+		git_diff = {
+			cmd_modified = 'git diff --color HEAD --'
+		}
+	}
+end
+fzf.setup(fzf_opts)
 
 -- Useful if you debug these functions
 --function shellinspect(var)
