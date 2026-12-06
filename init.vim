@@ -167,6 +167,14 @@ if s:msys2
 	" emulation, we want to revert the cygwin paths translation done (probably) by
 	" Neovim. This fixes `:Man` commands.
 	let $MANPATH = systemlist('cygpath --unix --path "' . $MANPATH . '"')[0]
+	" Pin fugitive to Git for Windows, not whichever `git` $PATH resolves to -
+	" under plain MSYS shells that's /usr/bin/git, which prints POSIX paths
+	" (e.g. for COMMIT_EDITMSG) that native-win32 Neovim misresolves (it
+	" treats a leading `/` as the current drive's root, silently dropping the
+	" `msys64\` prefix MSYS2 itself would have translated it through).
+	" (List form, not a string, since the path contains a space and fugitive
+	" would otherwise split it on whitespace while parsing it as a command line.)
+	let g:fugitive_git_executable = ['C:/Program Files/Git/mingw64/bin/git.exe']
 endif
 
 " {{{1 Nix and other systems
