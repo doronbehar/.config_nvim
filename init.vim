@@ -123,7 +123,7 @@ if has('wsl') || has('win32')
 	let g:vimtex_view_general_options
 	    \ = '-reuse-instance -forward-search @tex @line @pdf'
 endif
-if has('wsl') || has('win32')
+if has('win32')
 	" Needed on both, so that a plain yank reaches the provider set up below
 	set clipboard=unnamedplus
 	" Clipboard: exchanged with the workstation on the other end of the ssh
